@@ -1,1 +1,6 @@
+# nix build
 /result
+/result-*
+
+# direnv
+/.direnv/
