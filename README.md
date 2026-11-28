@@ -74,6 +74,7 @@ See the [zeno.zsh README](https://github.com/yuki-yano/zeno.zsh) for details.
 nix build '.#zsh-zeno'  # build the package
 nix flake update        # update zeno.zsh and other inputs
 nix fmt                 # format
+nix develop             # shell with deno and jq
 ```
 
 The package version is `0.0.0-unstable-YYYY-MM-DD-<rev>`, derived from the locked `zeno-src` input.
