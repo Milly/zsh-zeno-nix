@@ -28,8 +28,14 @@ in
       default = true;
       description = "Whether to enable default keybinds provided.";
     };
-    denoPackage = lib.mkPackageOption pkgs "deno" { };
-    fzfPackage = lib.mkPackageOption pkgs "fzf" { };
+    denoPackage = lib.mkPackageOption pkgs "deno" {
+      nullable = true;
+      extraDescription = "Set to null to use a deno installed elsewhere.";
+    };
+    fzfPackage = lib.mkPackageOption pkgs "fzf" {
+      nullable = true;
+      extraDescription = "Set to null to use an fzf installed elsewhere, e.g. by `programs.fzf`.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -45,7 +51,7 @@ in
       }
     ];
 
-    home.packages = [
+    home.packages = lib.filter (p: p != null) [
       cfg.denoPackage
       cfg.fzfPackage
     ];

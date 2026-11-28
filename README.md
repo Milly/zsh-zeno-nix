@@ -62,8 +62,8 @@ programs.zsh-zeno = {
 | `programs.zsh-zeno.rootDir` | str | `"zsh-zeno"` | Directory name under `XDG_DATA_HOME`, exported as `ZENO_ROOT` |
 | `programs.zsh-zeno.lazyLoadFunction` | str | `""` | Function for lazy loading. If empty, sourced immediately |
 | `programs.zsh-zeno.defaultKeybinds` | bool | `true` | Run `zeno-bind-default-keys` |
-| `programs.zsh-zeno.denoPackage` | package | `pkgs.deno` | Deno package to install |
-| `programs.zsh-zeno.fzfPackage` | package | `pkgs.fzf` | fzf package to install |
+| `programs.zsh-zeno.denoPackage` | null or package | `pkgs.deno` | Deno package to install. `null` to use one installed elsewhere |
+| `programs.zsh-zeno.fzfPackage` | null or package | `pkgs.fzf` | fzf package to install. `null` to use one installed elsewhere |
 
 zeno.zsh itself is configured as usual, e.g. `~/.config/zeno/config.yml`.
 See the [zeno.zsh README](https://github.com/yuki-yano/zeno.zsh) for details.
