@@ -57,7 +57,8 @@ programs.zsh-zeno = {
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `programs.zsh-zeno.enable` | bool | `false` | Enable zeno.zsh |
-| `programs.zsh-zeno.lazyLoadFunction` | str | `""` | Function for lazy loading. If empty, sourced immediately |
+| `programs.zsh-zeno.package` | package | this flake's `zsh-zeno` | zeno.zsh package to use |
+| `programs.zsh-zeno.lazyLoadFunction` | null or non-empty str | `null` | Function for lazy loading. If null, sourced immediately |
 | `programs.zsh-zeno.defaultKeybinds` | bool | `true` | Run `zeno-bind-default-keys` |
 | `programs.zsh-zeno.denoPackage` | null or package | `pkgs.deno` | Deno package to install. `null` to use one installed elsewhere |
 | `programs.zsh-zeno.fzfPackage` | null or package | `pkgs.fzf` | fzf package to install. `null` to use one installed elsewhere |

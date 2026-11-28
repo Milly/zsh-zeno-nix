@@ -7,7 +7,6 @@
 }:
 let
   cfg = config.programs.zsh-zeno;
-  zenoPkg = flake.packages.${pkgs.stdenv.hostPlatform.system}.zsh-zeno;
 in
 {
   imports = [
@@ -19,10 +18,17 @@ in
 
   options.programs.zsh-zeno = {
     enable = lib.mkEnableOption "zeno.zsh plugin";
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = flake.packages.${pkgs.stdenv.hostPlatform.system}.zsh-zeno;
+      defaultText = lib.literalExpression "inputs.zsh-zeno.packages.\${pkgs.stdenv.hostPlatform.system}.zsh-zeno";
+      description = "The zeno.zsh package to use.";
+    };
     lazyLoadFunction = lib.mkOption {
-      type = lib.types.str;
-      default = "";
-      description = "Function for lazy loading (e.g., 'zsh-defer'). If empty, sourced immediately.";
+      type = lib.types.nullOr lib.types.nonEmptyStr;
+      default = null;
+      example = "zsh-defer";
+      description = "Function for lazy loading. If null, zeno.zsh is sourced immediately.";
     };
     defaultKeybinds = lib.mkOption {
       type = lib.types.bool;
@@ -48,9 +54,9 @@ in
     programs.zsh.initContent = ''
       # zsh-zeno
       # Override a ZENO_ROOT left in the environment by an older generation.
-      export ZENO_ROOT=${zenoPkg}
+      export ZENO_ROOT=${cfg.package}
       ${
-        if cfg.lazyLoadFunction != "" then
+        if cfg.lazyLoadFunction != null then
           ''
             source "$ZENO_ROOT/zeno-bootstrap.zsh"
             ${lib.optionalString (cfg.defaultKeybinds) "zeno-bind-default-keys --lazy"}
