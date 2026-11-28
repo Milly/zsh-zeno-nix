@@ -3,13 +3,13 @@
 Nix flake for [zeno.zsh](https://github.com/yuki-yano/zeno.zsh).
 
 Provides a package and a [Home Manager](https://github.com/nix-community/home-manager) module.
-The module installs zeno.zsh into a writable directory under `XDG_DATA_HOME`, because Deno needs to generate `node_modules` in the zeno root.
+The package includes zeno.zsh's Deno dependencies and loads SQLite from nixpkgs, so zeno.zsh runs from the Nix store without network access.
 
 ## Outputs
 
 | Output | Description |
 | --- | --- |
-| `packages.<system>.zsh-zeno` | zeno.zsh source tree (tests removed) |
+| `packages.<system>.zsh-zeno` | zeno.zsh with prefetched Deno dependencies |
 | `packages.<system>.default` | Alias of `zsh-zeno` |
 | `homeModules.default` | Home Manager module (`programs.zsh-zeno`) |
 
@@ -40,8 +40,6 @@ Add the flake to your inputs and import the Home Manager module.
 }
 ```
 
-Do not add `zsh-zeno` to `programs.zsh.plugins`. The module asserts against it.
-
 ### Lazy loading
 
 Set `lazyLoadFunction` to defer loading, e.g. with [zsh-defer](https://github.com/romkatv/zsh-defer).
@@ -59,7 +57,6 @@ programs.zsh-zeno = {
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `programs.zsh-zeno.enable` | bool | `false` | Enable zeno.zsh |
-| `programs.zsh-zeno.rootDir` | str | `"zsh-zeno"` | Directory name under `XDG_DATA_HOME`, exported as `ZENO_ROOT` |
 | `programs.zsh-zeno.lazyLoadFunction` | str | `""` | Function for lazy loading. If empty, sourced immediately |
 | `programs.zsh-zeno.defaultKeybinds` | bool | `true` | Run `zeno-bind-default-keys` |
 | `programs.zsh-zeno.denoPackage` | null or package | `pkgs.deno` | Deno package to install. `null` to use one installed elsewhere |
@@ -67,14 +64,25 @@ programs.zsh-zeno = {
 
 zeno.zsh itself is configured as usual, e.g. `~/.config/zeno/config.yml`.
 See the [zeno.zsh README](https://github.com/yuki-yano/zeno.zsh) for details.
+In a TypeScript config, `jsr:@yuki-yano/zeno` resolves to the bundled zeno.
+Other modules it imports, such as `npm:` packages used in `callbackFunction`, are fetched into `DENO_DIR` on first use and work offline afterwards.
+
+### Upgrading from `rootDir`
+
+The `rootDir` option is removed. Delete it from your configuration, then delete the old directory, `~/.local/share/zsh-zeno` by default.
 
 ## Development
 
 ```sh
-nix build '.#zsh-zeno'  # build the package
-nix flake update        # update zeno.zsh and other inputs
-nix fmt                 # format
-nix develop             # shell with deno and jq
+nix build '.#zsh-zeno'         # build the package
+nix flake check                # build and run the offline test
+nix flake update               # update zeno.zsh and other inputs
+scripts/update-deno-lock.sh    # regenerate deno.lock and the deps hash
+nix fmt                        # format
+nix develop                    # shell with deno and jq
 ```
+
+Run `scripts/update-deno-lock.sh` after updating `zeno-src`.
+It regenerates `packages/zsh-zeno/deno.lock` and updates `outputHash` of the deps derivation.
 
 The package version is `0.0.0-unstable-YYYY-MM-DD-<rev>`, derived from the locked `zeno-src` input.
