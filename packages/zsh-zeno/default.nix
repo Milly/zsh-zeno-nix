@@ -128,9 +128,18 @@ let
             TS
             expect "from-ts-config" "$(run completion "--input.lbuffer='t '")"
 
-            # npm packages in configs go to DENO_DIR, which needs the network here.
-            echo 'import "npm:is-number@7.0.0";' > $ZENO_HOME/npm.ts
-            expect "registry.npmjs.org/is-number" "$(run completion "--input.lbuffer='t '")"
+            # npm packages in configs are fetched into DENO_DIR. The build sandbox has no network
+            # on Linux but has it on macOS, so either the result or the fetch error is expected.
+            cat > $ZENO_HOME/npm.ts <<'TS'
+            import { defineConfig } from "jsr:@yuki-yano/zeno";
+            import isNumber from "npm:is-number@7.0.0";
+            export default defineConfig(() => ({
+              completions: [{ name: "n", patterns: ["^n $"], sourceFunction: () => [`from-npm-''${isNumber(1)}`], callbackFunction: ({ selected }) => selected }],
+            }));
+            TS
+            npm=$(run completion "--input.lbuffer='n '")
+            echo "$npm"
+            [[ $npm == *from-npm-true* || $npm == *registry.npmjs.org/is-number* ]]
 
             touch $out
           '';
