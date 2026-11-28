@@ -88,3 +88,7 @@ Run `scripts/update-deno-lock.sh` after updating `zeno-src`.
 It regenerates `packages/zsh-zeno/deno.lock` and updates `outputHash` of the deps derivation.
 
 The package version is `0.0.0-unstable-YYYY-MM-DD-<rev>`, derived from the locked `zeno-src` input.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
