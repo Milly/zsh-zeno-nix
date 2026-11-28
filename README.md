@@ -75,12 +75,13 @@ The `rootDir` option is removed. Delete it from your configuration, then delete 
 ## Development
 
 ```sh
-nix build '.#zsh-zeno'         # build the package
-nix flake check                # build and run the offline test
-nix flake update               # update zeno.zsh and other inputs
-scripts/update-deno-lock.sh    # regenerate deno.lock and the deps hash
-nix fmt                        # format
-nix develop                    # shell with deno and jq
+nix build '.#zsh-zeno'                # build the package
+nix flake check                       # build and run the offline test
+nix flake check ./tests/home-manager  # test the Home Manager module
+nix flake update                      # update zeno.zsh and other inputs
+scripts/update-deno-lock.sh           # regenerate deno.lock and the deps hash
+nix fmt                               # format
+nix develop                           # shell with deno and jq
 ```
 
 Run `scripts/update-deno-lock.sh` after updating `zeno-src`.
